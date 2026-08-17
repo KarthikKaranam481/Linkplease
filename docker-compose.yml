@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: linkplease_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: linkplease
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: linkplease_web
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/linkplease
+      - PSEUDOGRAM_API_KEY=your_api_key_here
+      - PSEUDOGRAM_BASE_URL=https://pseudogram-api.onrender.com
+      - MAX_SEND_RETRIES=5
+      - BACKOFF_FACTOR=2.0
+      - RATE_LIMIT=10
+      - RATE_WINDOW_SECONDS=60
+      - VERIFY_SIGNATURES=true
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
